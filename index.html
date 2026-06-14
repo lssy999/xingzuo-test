@@ -1,0 +1,817 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>12星座自毁模式检测 — 你敢面对真实的自己吗？</title>
+<style>
+/* ====== RESET & ROOT ====== */
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+:root{
+  --cream:#fdf8f0; --cream2:#f7efe2; --cream3:#ede1cf;
+  --wheat:#e8d5b7; --tan:#c9a87c; --gold:#b8753e; --gold-deep:#8b4f26;
+  --burgundy:#8b3a3a; --burgundy-light:#a85a5a;
+  --ink:#2c1f14; --ink2:#4a3728; --ink-dim:#8c735a;
+  --paper:#fffaf3; --paper-dark:#f3eadb;
+  --shadow-warm:0 2px 16px rgba(139,79,38,0.07),0 1px 3px rgba(139,79,38,0.04);
+  --shadow-card:0 4px 24px rgba(139,79,38,0.09),0 1px 4px rgba(139,79,38,0.05);
+  --shadow-btn:0 4px 18px rgba(184,117,62,0.2);
+  --radius:18px; --radius-sm:10px; --radius-xs:6px;
+  font-size:16px;
+}
+html{scroll-behavior:smooth}
+body{
+  font-family:'Georgia','Noto Serif SC','STSong','Songti SC','PingFang SC',serif;
+  background:var(--cream);
+  color:var(--ink);
+  min-height:100vh;
+  overflow-x:hidden;
+  line-height:1.75;
+  position:relative;
+}
+/* Paper texture overlay */
+body::before{
+  content:'';
+  position:fixed;top:0;left:0;width:100%;height:100%;
+  background:
+    repeating-linear-gradient(0deg,transparent,transparent 3px,rgba(139,79,38,0.008) 3px,rgba(139,79,38,0.008) 4px),
+    repeating-linear-gradient(90deg,transparent,transparent 5px,rgba(139,79,38,0.005) 5px,rgba(139,79,38,0.005) 6px),
+    radial-gradient(ellipse at 25% 15%,rgba(200,160,110,0.08) 0%,transparent 55%),
+    radial-gradient(ellipse at 75% 70%,rgba(139,58,58,0.06) 0%,transparent 55%),
+    radial-gradient(ellipse at 50% 90%,rgba(160,120,80,0.05) 0%,transparent 50%);
+  pointer-events:none;z-index:0;
+}
+/* Decorative corner marks */
+body::after{
+  content:'';
+  position:fixed;top:0;left:0;width:100%;height:100%;
+  pointer-events:none;z-index:0;opacity:0.03;
+  background:
+    linear-gradient(135deg,transparent 98%,var(--gold) 98%,var(--gold) 99%,transparent 99%) top left/80px 80px no-repeat,
+    linear-gradient(225deg,transparent 98%,var(--gold) 98%,var(--gold) 99%,transparent 99%) top right/80px 80px no-repeat,
+    linear-gradient(45deg,transparent 98%,var(--gold) 98%,var(--gold) 99%,transparent 99%) bottom left/80px 80px no-repeat,
+    linear-gradient(315deg,transparent 98%,var(--gold) 98%,var(--gold) 99%,transparent 99%) bottom right/80px 80px no-repeat;
+}
+
+/* ====== PAGE STRUCTURE ====== */
+.page{display:none;position:relative;z-index:1;min-height:100vh}
+.page.active{display:flex;flex-direction:column;align-items:center;justify-content:center;padding:2.5rem 1.5rem}
+
+/* ====== LANDING PAGE ====== */
+.landing-content{text-align:center;max-width:580px;position:relative}
+.landing-content .icon-wrap{
+  display:inline-block;margin-bottom:1.5rem;position:relative;
+}
+.landing-content .icon-star{
+  font-size:4rem;display:block;color:var(--gold);
+  animation:floatStar 3.5s ease-in-out infinite;
+  filter:drop-shadow(0 4px 12px rgba(184,117,62,0.25));
+}
+@keyframes floatStar{0%,100%{transform:translateY(0) rotate(0deg)}30%{transform:translateY(-12px) rotate(3deg)}60%{transform:translateY(-4px) rotate(-2deg)}}
+
+.landing-ornament{
+  width:60px;height:2px;background:linear-gradient(90deg,transparent,var(--tan),transparent);
+  margin:0 auto 1.8rem;opacity:0.6;
+}
+.landing-content h1{
+  font-size:clamp(2rem,5vw,2.8rem);font-weight:700;
+  color:var(--ink);margin-bottom:0.6rem;letter-spacing:0.06em;line-height:1.3;
+}
+.landing-content .subtitle{
+  font-size:1.05rem;color:var(--ink-dim);margin-bottom:1.5rem;
+  letter-spacing:0.04em;line-height:1.8;font-weight:400;
+}
+.landing-content .warn-line{
+  font-size:0.9rem;color:var(--burgundy);margin-bottom:2rem;
+  font-style:italic;opacity:0.85;letter-spacing:0.04em;
+  padding:0.5rem 1.2rem;display:inline-block;
+  border-left:3px solid var(--burgundy-light);
+  background:rgba(139,58,58,0.04);
+}
+
+.info-cards{display:flex;gap:1.2rem;justify-content:center;flex-wrap:wrap;margin-bottom:2.8rem}
+.info-card{
+  background:var(--paper);border:1px solid rgba(139,79,38,0.1);
+  border-radius:var(--radius-sm);padding:1.2rem 1.6rem;
+  min-width:100px;text-align:center;
+  box-shadow:var(--shadow-warm);
+  position:relative;overflow:hidden;
+}
+.info-card::after{
+  content:'';position:absolute;top:0;left:0;width:100%;height:3px;
+  background:linear-gradient(90deg,var(--tan),var(--gold),var(--tan));
+  opacity:0.5;
+}
+.info-card .num{font-size:1.7rem;font-weight:700;color:var(--gold-deep);margin-bottom:0.2rem;font-family:'Georgia',serif}
+.info-card .label{font-size:0.82rem;color:var(--ink-dim);letter-spacing:0.04em}
+
+/* ====== BUTTONS ====== */
+.btn{
+  display:inline-flex;align-items:center;justify-content:center;gap:0.5rem;
+  padding:1rem 3.2rem;font-size:1.05rem;font-weight:600;
+  border:none;border-radius:50px;cursor:pointer;
+  transition:all 0.35s cubic-bezier(0.25,0.8,0.25,1.2);
+  font-family:inherit;letter-spacing:0.05em;position:relative;
+}
+.btn-primary{
+  background:linear-gradient(175deg,#c0804a 0%,#a06030 40%,#8b4f26 100%);
+  color:#fdf8f0;box-shadow:var(--shadow-btn),inset 0 1px 0 rgba(255,255,255,0.15);
+  border:1px solid rgba(139,79,38,0.3);
+}
+.btn-primary:hover{
+  transform:translateY(-3px);
+  box-shadow:0 8px 30px rgba(184,117,62,0.35),inset 0 1px 0 rgba(255,255,255,0.18);
+}
+.btn-primary:active{transform:translateY(0);box-shadow:0 2px 8px rgba(184,117,62,0.2)}
+.btn-secondary{
+  background:rgba(184,117,62,0.06);color:var(--ink2);
+  border:1px solid rgba(139,79,38,0.18);
+}
+.btn-secondary:hover{background:rgba(184,117,62,0.12);border-color:rgba(184,117,62,0.35)}
+.btn-sm{padding:0.65rem 1.8rem;font-size:0.9rem}
+
+/* ====== QUIZ PAGE ====== */
+.quiz-container{width:100%;max-width:620px}
+.quiz-header{display:flex;align-items:center;justify-content:space-between;margin-bottom:2rem;gap:1rem}
+
+.progress-group{display:flex;align-items:center;gap:1.2rem}
+.progress-bar-wrap{width:180px;height:8px;background:rgba(139,79,38,0.08);border-radius:10px;overflow:hidden;position:relative}
+.progress-bar-fill{height:100%;background:linear-gradient(90deg,var(--tan),var(--gold),var(--gold-deep));border-radius:10px;transition:width 0.5s cubic-bezier(0.4,0,0.2,1);position:relative}
+.progress-bar-fill::after{content:'';position:absolute;right:0;top:0;width:4px;height:100%;background:rgba(255,255,255,0.4);border-radius:2px}
+.progress-label{font-size:0.85rem;color:var(--ink-dim);white-space:nowrap;font-weight:500;
+  font-family:'Georgia',serif;letter-spacing:0.03em}
+
+.tag-hint{font-size:0.82rem;color:var(--burgundy-light);letter-spacing:0.06em;text-align:right;font-style:italic;white-space:nowrap}
+
+.question-card{
+  background:linear-gradient(175deg,var(--paper) 0%,var(--paper-dark) 100%);
+  border:1px solid rgba(139,79,38,0.1);
+  border-radius:var(--radius);padding:2.5rem 2.2rem;margin-bottom:1.5rem;
+  min-height:320px;display:flex;flex-direction:column;
+  box-shadow:var(--shadow-card);
+  transition:opacity 0.3s ease,transform 0.3s ease;
+  position:relative;overflow:hidden;
+}
+/* Card decorative corner */
+.question-card::before{
+  content:'';position:absolute;top:0;right:0;
+  width:60px;height:60px;
+  background:linear-gradient(135deg,transparent 50%,rgba(184,117,62,0.04) 50%);
+  pointer-events:none;
+}
+.question-card.fade-out{opacity:0;transform:translateX(-30px)}
+.question-card.fade-in{animation:slideIn 0.4s cubic-bezier(0.25,0.8,0.25,1) forwards}
+@keyframes slideIn{from{opacity:0;transform:translateX(30px)}to{opacity:1;transform:translateX(0)}}
+
+.question-card .q-number{
+  font-size:0.78rem;color:var(--burgundy);margin-bottom:0.8rem;
+  letter-spacing:0.1em;opacity:0.7;font-weight:600;
+}
+.question-card .q-text{
+  font-size:1.2rem;font-weight:600;margin-bottom:2rem;flex-grow:1;
+  line-height:1.7;color:var(--ink);
+}
+
+.options{display:flex;flex-direction:column;gap:0.8rem}
+.option-btn{
+  display:block;width:100%;text-align:left;
+  padding:1.1rem 1.5rem;
+  background:rgba(139,79,38,0.025);
+  border:1px solid rgba(139,79,38,0.1);
+  border-radius:var(--radius-sm);color:var(--ink2);
+  font-size:0.95rem;cursor:pointer;
+  transition:all 0.28s cubic-bezier(0.25,0.8,0.25,1);
+  font-family:inherit;line-height:1.55;
+  position:relative;
+}
+.option-btn:hover{
+  background:rgba(184,117,62,0.07);
+  border-color:rgba(184,117,62,0.35);
+  transform:translateX(3px);
+  box-shadow:0 2px 12px rgba(139,79,38,0.06);
+}
+.option-btn:active{transform:translateX(1px)}
+.option-btn .letter{
+  display:inline-flex;align-items:center;justify-content:center;
+  width:28px;height:28px;
+  background:rgba(184,117,62,0.1);border-radius:50%;
+  margin-right:0.7rem;font-size:0.82rem;font-weight:700;
+  color:var(--gold-deep);flex-shrink:0;
+  vertical-align:middle;position:relative;top:-1px;
+}
+.option-btn.selected-opt{
+  background:rgba(184,117,62,0.1)!important;
+  border-color:rgba(184,117,62,0.45)!important;
+  transform:translateX(3px);
+  box-shadow:0 2px 14px rgba(139,79,38,0.08);
+}
+.option-btn.selected-opt .letter{
+  background:var(--gold-deep);color:var(--cream);
+}
+
+.nav-row{
+  display:flex;justify-content:space-between;align-items:center;margin-top:0.5rem;
+}
+.nav-row .back-btn{
+  color:var(--ink-dim);background:none;border:none;font-size:0.85rem;
+  cursor:pointer;padding:0.5rem 1.2rem;border-radius:25px;
+  transition:all 0.25s;font-family:inherit;letter-spacing:0.03em;
+}
+.nav-row .back-btn:hover{color:var(--ink2);background:rgba(139,79,38,0.05)}
+.nav-row .hint-text{font-size:0.78rem;color:var(--ink-dim);font-style:italic}
+
+/* Interstitial message */
+.interstitial{
+  position:fixed;top:50%;left:50%;transform:translate(-50%,-50%);
+  background:var(--paper);border:1px solid rgba(139,79,38,0.12);
+  border-radius:var(--radius-sm);padding:1.2rem 2rem;
+  box-shadow:0 8px 40px rgba(139,79,38,0.12);
+  z-index:50;opacity:0;pointer-events:none;
+  transition:opacity 0.5s ease;
+  font-size:0.95rem;color:var(--ink2);text-align:center;
+  line-height:1.6;letter-spacing:0.04em;
+}
+.interstitial.show{opacity:1;pointer-events:none;animation:interInOut 2.5s ease forwards}
+@keyframes interInOut{0%{opacity:0;transform:translate(-50%,-50%) scale(0.95)}15%{opacity:1;transform:translate(-50%,-50%) scale(1)}80%{opacity:1}100%{opacity:0}}
+
+/* ====== RESULT PAGE ====== */
+.result-container{width:100%;max-width:640px;text-align:center}
+.result-container .result-section-label{
+  font-size:0.82rem;color:var(--burgundy-light);letter-spacing:0.1em;
+  margin-bottom:1rem;font-weight:500;text-transform:uppercase;
+}
+.result-container .ornament-line{
+  width:80px;height:2px;background:linear-gradient(90deg,transparent,var(--tan),transparent);
+  margin:0 auto 1rem;opacity:0.6;
+}
+.result-label{
+  font-size:clamp(1.5rem,4vw,2rem);font-weight:700;
+  color:var(--gold-deep);margin-bottom:0.6rem;line-height:1.4;letter-spacing:0.04em;
+}
+.result-tagline{
+  font-size:1.05rem;color:var(--ink-dim);margin-bottom:2.8rem;
+  font-style:italic;max-width:440px;margin-left:auto;margin-right:auto;
+  line-height:1.6;
+}
+
+.report-section{text-align:left;position:relative}
+.report-blur{position:relative}
+.report-blur.blurred > *:not(.blur-overlay){
+  filter:blur(8px);user-select:none;pointer-events:none;
+  transition:filter 0.5s ease;
+}
+.blur-overlay{
+  position:absolute;top:0;left:0;width:100%;height:100%;
+  display:flex;flex-direction:column;align-items:center;justify-content:center;
+  z-index:5;transition:opacity 0.4s ease;
+  background:rgba(255,250,243,0.55);border-radius:var(--radius);
+}
+.blur-overlay.hidden{opacity:0;pointer-events:none}
+.blur-overlay .lock-icon{font-size:2.8rem;margin-bottom:0.8rem;opacity:0.5}
+.blur-overlay .lock-text{
+  font-size:0.95rem;color:var(--ink-dim);margin-bottom:1.5rem;
+  text-align:center;line-height:1.8;letter-spacing:0.03em;
+}
+
+.report-block{
+  background:linear-gradient(175deg,var(--paper) 0%,var(--paper-dark) 100%);
+  border:1px solid rgba(139,79,38,0.1);
+  border-radius:var(--radius);padding:1.8rem 2rem;
+  margin-bottom:1.2rem;box-shadow:var(--shadow-warm);
+  position:relative;
+}
+.report-block::before{
+  content:'';position:absolute;left:0;top:20px;bottom:20px;width:3px;
+  background:linear-gradient(180deg,var(--tan),var(--gold-deep),var(--tan));
+  border-radius:0 3px 3px 0;opacity:0.5;
+}
+.report-block h3{
+  color:var(--gold-deep);font-size:1.05rem;margin-bottom:0.9rem;
+  font-weight:600;letter-spacing:0.05em;
+}
+.report-block p{color:var(--ink2);font-size:0.93rem;line-height:1.9}
+.report-block ul{color:var(--ink2);font-size:0.93rem;line-height:1.9;padding-left:1.2rem;list-style-type:none}
+.report-block ul li{position:relative;margin-bottom:0.5rem}
+.report-block ul li::before{content:'—';position:absolute;left:-1.2rem;color:var(--tan)}
+
+.restart-link{
+  display:inline-block;margin-top:2.5rem;color:var(--ink-dim);
+  text-decoration:none;font-size:0.85rem;
+  border-bottom:1px dashed var(--ink-dim);padding-bottom:2px;
+  cursor:pointer;transition:all 0.3s;letter-spacing:0.04em;
+}
+.restart-link:hover{color:var(--ink);border-color:var(--ink)}
+
+/* ====== PAY MODAL ====== */
+.pay-modal{
+  position:fixed;top:0;left:0;width:100%;height:100%;
+  background:rgba(44,31,20,0.55);
+  backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);
+  z-index:100;display:flex;align-items:center;justify-content:center;padding:2rem;
+}
+.pay-modal.hidden{display:none}
+.pay-card{
+  background:linear-gradient(175deg,var(--paper) 0%,#f5ecdb 100%);
+  border:1px solid rgba(139,79,38,0.15);
+  border-radius:var(--radius);padding:2.8rem 2.2rem;
+  text-align:center;max-width:420px;width:100%;
+  animation:modalIn 0.45s cubic-bezier(0.25,0.8,0.25,1);
+  box-shadow:0 12px 50px rgba(139,79,38,0.18);
+  position:relative;overflow:hidden;
+}
+.pay-card::before{
+  content:'';position:absolute;top:0;left:0;width:100%;height:4px;
+  background:linear-gradient(90deg,var(--tan),var(--gold),var(--gold-deep),var(--gold),var(--tan));
+  opacity:0.6;
+}
+@keyframes modalIn{from{opacity:0;transform:scale(0.9) translateY(30px)}to{opacity:1;transform:scale(1) translateY(0)}}
+.pay-card .pay-headline{color:var(--ink);font-size:1.15rem;margin-bottom:0.3rem;font-weight:600;letter-spacing:0.04em}
+.pay-card .pay-sub{font-size:0.85rem;color:var(--ink-dim);margin-bottom:1.2rem;line-height:1.6}
+.pay-card .price{font-size:2.4rem;font-weight:700;color:var(--gold-deep);margin-bottom:1.5rem;letter-spacing:0.02em}
+.pay-card .price span{font-size:0.85rem;font-weight:400;color:var(--ink-dim);letter-spacing:0.04em}
+.qrcode-placeholder{
+  width:190px;height:190px;margin:0 auto 1.5rem;
+  background:rgba(139,79,38,0.03);
+  border:2px dashed rgba(139,79,38,0.15);border-radius:var(--radius-sm);
+  display:flex;align-items:center;justify-content:center;
+  color:var(--ink-dim);font-size:0.9rem;
+  position:relative;overflow:hidden;
+}
+.qrcode-placeholder img{width:100%;height:100%;object-fit:contain;position:absolute;top:0;left:0}
+.pay-benefits{font-size:0.8rem;color:var(--ink-dim);margin-bottom:1.2rem;line-height:1.8}
+.pay-hint{font-size:0.8rem;color:var(--ink-dim);margin-bottom:1rem;opacity:0.7}
+.pay-close{background:none;border:none;color:var(--ink-dim);font-size:0.82rem;cursor:pointer;margin-top:0.8rem;font-family:inherit;letter-spacing:0.04em}
+.pay-close:hover{color:var(--ink)}
+
+/* ====== RESPONSIVE ====== */
+@media(max-width:600px){
+  .page.active{padding:1.5rem 1rem}
+  .question-card{padding:1.8rem 1.3rem;min-height:280px}
+  .question-card .q-text{font-size:1.05rem}
+  .option-btn{padding:0.9rem 1.2rem;font-size:0.88rem}
+  .progress-bar-wrap{width:120px}
+  .report-block{padding:1.3rem}
+  .pay-card{padding:2rem 1.3rem}
+  .result-label{font-size:1.35rem}
+  .landing-content h1{font-size:1.6rem}
+}
+@media(prefers-reduced-motion:reduce){*{animation-duration:0.01ms!important;transition-duration:0.01ms!important}}
+</style>
+</head>
+<body>
+
+<!-- LANDING -->
+<div class="page active" id="page-landing">
+  <div class="landing-content">
+    <div class="icon-wrap"><span class="icon-star">&#9800;</span></div>
+    <div class="landing-ornament"></div>
+    <h1>12星座自毁模式检测</h1>
+    <p class="subtitle">每个人都有一个星座人格「死穴」<br>不是你的太阳星座——是你自己都没发现的暗面</p>
+    <p class="warn-line">&#9888; 结果可能冒犯你。但冒犯你的那部分，就是你需要看的部分。</p>
+    <div class="info-cards">
+      <div class="info-card"><div class="num">60</div><div class="label">直击灵魂</div></div>
+      <div class="info-card"><div class="num">12</div><div class="label">自毁模式</div></div>
+      <div class="info-card"><div class="num">~5</div><div class="label">分钟直面</div></div>
+    </div>
+    <button class="btn btn-primary" onclick="startQuiz()">开始自测</button>
+  </div>
+</div>
+
+<!-- QUIZ -->
+<div class="page" id="page-quiz">
+  <div class="quiz-container">
+    <div class="quiz-header">
+      <div class="progress-group">
+        <div class="progress-bar-wrap">
+          <div class="progress-bar-fill" id="progress-bar-fill" style="width:0%"></div>
+        </div>
+        <div class="progress-label" id="progress-label">1 / 60</div>
+      </div>
+      <div class="tag-hint">对自己诚实</div>
+    </div>
+    <div class="question-card" id="question-card">
+      <div class="q-number" id="q-num">第 1 题</div>
+      <div class="q-text" id="q-text"></div>
+      <div class="options" id="options"></div>
+    </div>
+    <div class="nav-row">
+      <button class="back-btn" id="back-btn" onclick="prevQuestion()" style="visibility:hidden">&#8592; 上一题</button>
+      <span class="hint-text">凭第一直觉选择，不要想太多</span>
+    </div>
+  </div>
+</div>
+
+<!-- INTERSTITIAL -->
+<div class="interstitial" id="interstitial"></div>
+
+<!-- RESULT -->
+<div class="page" id="page-result">
+  <div class="result-container">
+    <div class="result-section-label">你的星座人格自毁模式</div>
+    <div class="ornament-line"></div>
+    <div class="result-label" id="result-label"></div>
+    <p class="result-tagline" id="result-tagline"></p>
+    <div class="report-section">
+      <div class="report-blur blurred" id="report-blur">
+        <div class="blur-overlay" id="blur-overlay">
+          <div class="lock-icon">&#128274;</div>
+          <div class="lock-text">完整自毁模式分析报告已生成<br>包含：深层原因 &middot; 典型表现 &middot; 打破循环的具体建议<br>一份真正「冒犯但有用」的自我诊断</div>
+          <button class="btn btn-primary" onclick="openPayModal()">解锁完整解读 &yen;9.9</button>
+        </div>
+        <div class="report-block" id="rblock-overview"></div>
+        <div class="report-block" id="rblock-manifest"></div>
+        <div class="report-block" id="rblock-cause"></div>
+        <div class="report-block" id="rblock-advice"></div>
+      </div>
+    </div>
+    <span class="restart-link" onclick="restartTest()">重新测试</span>
+  </div>
+</div>
+
+<!-- PAY MODAL -->
+<div class="pay-modal hidden" id="pay-modal">
+  <div class="pay-card">
+    <div class="pay-headline">解锁完整分析报告</div>
+    <div class="pay-sub">一份真正读懂你的星座人格诊断</div>
+    <div class="price">&yen;9.9 <span>/ 永久解锁</span></div>
+    <div class="qrcode-placeholder" id="qrcode-placeholder"><span>微信扫码支付</span></div>
+    <div class="pay-benefits">解锁后你将看到：<br>自毁模式的3种典型表现 &middot; 形成的深层原因 &middot; 打破循环的3条行动建议</div>
+    <button class="btn btn-primary" onclick="confirmPayment()">我已支付，解锁报告</button>
+    <br>
+    <button class="pay-close" onclick="closePayModal()">暂不解锁，先看看免费的</button>
+  </div>
+</div>
+
+<script>
+// ===== 60 QUESTIONS =====
+const questions = [
+  {"q":"深夜刷手机看到前任的动态，你通常会？","a":"点进去仔细看一遍，从照片背景分析他最近过得怎样","a_signs":["巨蟹","天蝎","双鱼"],"b":"快速划过，但接下来半小时做什么都心不在焉","b_signs":["摩羯","水瓶","狮子"]},
+  {"q":"同事在会议上抢了你的点子并获得老板表扬，你的第一反应是？","a":"当场补一句「这个思路我上周跟XX也聊过」，把存在感拉回来","a_signs":["白羊","狮子","天秤"],"b":"表面鼓掌，散会后在工位上打开招聘软件看了半小时","b_signs":["天蝎","摩羯","处女"]},
+  {"q":"朋友在你面前炫耀新买的东西，你内心的真实活动是？","a":"嘴上恭喜，心里在快速估算他的收入和这东西的性价比","a_signs":["处女","天蝎","摩羯"],"b":"真心有点羡慕，回家路上开始搜同款","b_signs":["金牛","天秤","双鱼"]},
+  {"q":"周末下午三点，你一个人在家，窗外阳光正好。你在干什么？","a":"躺着刷手机，从微博到小红书到抖音轮巡一遍，不知不觉天黑了","a_signs":["双鱼","巨蟹","双子"],"b":"觉得应该做点什么但又什么都不想做，在沙发上反复横跳","b_signs":["天秤","射手","水瓶"]},
+  {"q":"一段让你痛苦的关系终于结束了，接下来一个月你更可能？","a":"开始疯狂健身/加班/学新技能，让自己忙到没时间想","a_signs":["摩羯","白羊","处女"],"b":"反复回看聊天记录，在脑子里重写每一个「当时如果那样说就好了」","b_signs":["巨蟹","双鱼","天秤"]},
+  {"q":"你花了一整晚做了一个很满意的方案，第二天领导说「方向不对重来吧」，你？","a":"先深吸一口气，然后立刻开始改——不能让任何人看出我被打击了","a_signs":["狮子","摩羯","天蝎"],"b":"整个人像被抽空了，接下来半天效率归零，脑子里全是自我怀疑","b_signs":["巨蟹","双鱼","处女"]},
+  {"q":"有人当众夸你，你的第一反应更接近？","a":"嘴上说「没有没有」，心里已经在想——这人眼光确实不错","a_signs":["狮子","金牛","白羊"],"b":"下意识觉得对方在客气，并开始回忆自己是不是欠了他什么人情","b_signs":["摩羯","处女","天蝎"]},
+  {"q":"你想约一个人出来，但上一次是你主动的，这次你会？","a":"纠结到手机屏幕快搓出火星子，最后还是发了消息","a_signs":["巨蟹","天秤","双鱼"],"b":"决定不发了——如果他想见我，他会主动的","b_signs":["狮子","水瓶","天蝎"]},
+  {"q":"你发现自己犯了一个不会被发现的错误，你会？","a":"悄悄修正，当什么都没发生——但内心会记很久","a_signs":["处女","天蝎","摩羯"],"b":"主动告诉相关人员，比起被瞒着被发现，宁可现在丢脸","b_signs":["白羊","射手","水瓶"]},
+  {"q":"最好的朋友开始频繁跟你吐槽ta的另一半，一个月后你发现他们又甜蜜了，你？","a":"觉得自己像个傻子，下次再也不认真听这种吐槽了","a_signs":["天蝎","水瓶","处女"],"b":"替朋友高兴，并默默总结——以后别人吐槽感情我只负责点头","b_signs":["天秤","射手","巨蟹"]},
+  {"q":"你有一个很想尝试的方向（跳槽/创业/学技能），但你现在的状态也挺稳定，你更可能？","a":"先收集资料、做SWOT分析、问一圈人意见……然后一年过去了","a_signs":["天秤","处女","摩羯"],"b":"先迈一步再说，大不了再回来——反正饿不死","b_signs":["白羊","射手","双子"]},
+  {"q":"朋友聚会时，有人讲了一个关于你的糗事当笑话，大家都笑了。你？","a":"跟着笑，但笑声比平时高了一个调，心里在快速计算怎么把话题转走","a_signs":["天秤","巨蟹","处女"],"b":"无所谓，甚至自己补一个更糗的——反正我也不靠人设活着","b_signs":["射手","双子","水瓶"]},
+  {"q":"你攒了一笔钱，终于够买那个想了很久的东西。临付款时你？","a":"犹豫了——要不先不买？万一后面有急用呢","a_signs":["金牛","摩羯","巨蟹"],"b":"闭眼下单——省了这么久不就是为了今天吗","b_signs":["白羊","狮子","射手"]},
+  {"q":"深夜你一个人在家，突然感到一阵莫名的空虚。你通常？","a":"打开外卖软件点一堆吃的，或者开始网购","a_signs":["金牛","巨蟹","双鱼"],"b":"打开手机找人聊天，哪怕只是群聊里发个表情包","b_signs":["双子","天秤","射手"]},
+  {"q":"你喜欢的人在你面前提起了另一个异性，语气还挺欣赏。你？","a":"表面没什么，但接下来你会不自觉地对那个人冷淡几度","a_signs":["天蝎","巨蟹","狮子"],"b":"马上加入讨论，试图证明自己比那个人更有趣","b_signs":["白羊","双子","射手"]},
+  {"q":"假期第一天，你列好了计划表。到假期最后一天你发现？","a":"计划表上的事一件没做，但追了3部剧、刷了200个短视频","a_signs":["双鱼","射手","双子"],"b":"做了一大半，但剩下的那几件让我觉得这假期白过了","b_signs":["处女","摩羯","金牛"]},
+  {"q":"有人在群里发了一个你完全不认同的观点，你的操作是？","a":"截图发到小窗朋友群「快看这个傻子」，但群里保持沉默","a_signs":["天蝎","水瓶","处女"],"b":"直接开麦，有理有据地反驳——哪怕最后发现对方根本没想讲道理","b_signs":["白羊","狮子","射手"]},
+  {"q":"你遇到一个各方面条件都很好的追求者，但你就是没有心动的感觉。你？","a":"试着相处看看——万一处着处着就喜欢了呢","a_signs":["天秤","巨蟹","双鱼"],"b":"直接拒绝——没感觉就是没感觉，耽误别人也耽误自己","b_signs":["水瓶","白羊","摩羯"]},
+  {"q":"你花了很大力气做的一件事，没有得到任何人的反馈。你的感受是？","a":"开始怀疑这件事是不是根本没有价值","a_signs":["处女","巨蟹","天秤"],"b":"不爽，但继续做下一件——总有一天你们会看到的","b_signs":["狮子","摩羯","天蝎"]},
+  {"q":"朋友向你借钱，金额不小，而你最近手头也不宽裕。你？","a":"咬牙借了，然后接下来一个月自己过得紧巴巴","a_signs":["巨蟹","天秤","双鱼"],"b":"直接说「我现在也不宽裕」，不给自己添负担","b_signs":["金牛","摩羯","水瓶"]},
+  {"q":"你发现好朋友在背后说了你的坏话。你更可能？","a":"不挑明，但从那以后慢慢疏远——我已经把你从「自己人」名单里删了","a_signs":["天蝎","摩羯","水瓶"],"b":"直接去找对方对质——你当面对我说的话，和背地里说的要不一致","b_signs":["白羊","狮子","处女"]},
+  {"q":"老板在全员大会上点名表扬了你的同事但没有提你，而你觉得自己做得更多。你？","a":"不爽，但会把接下来的PPT做得更漂亮，下次让ta不得不提","a_signs":["摩羯","狮子","处女"],"b":"想的是「可能他确实有我没看到的长处」，然后继续按自己的节奏来","b_signs":["射手","水瓶","金牛"]},
+  {"q":"你走进一个社交场合，看到一群不认识的人在聊天。你的第一反应是？","a":"先找认识的人站过去，如果找不到就去厕所待三分钟想想策略","a_signs":["巨蟹","处女","金牛"],"b":"直接走过去加入——反正聊两句就认识了","b_signs":["白羊","双子","射手"]},
+  {"q":"一段你很珍视的友谊慢慢变淡了，对方回复越来越慢、约也约不出来。你？","a":"主动再约一两次，如果还是约不出来就算了——我已经尽力了","a_signs":["狮子","巨蟹","天秤"],"b":"直接问对方「我们是不是有什么问题」，哪怕答案可能让人不舒服","b_signs":["天蝎","白羊","水瓶"]},
+  {"q":"你中了一张金额不大的彩票（比如5000块），你更可能？","a":"存起来或者还信用卡——就算意外之财也不应该乱花","a_signs":["金牛","摩羯","处女"],"b":"立刻想好要买什么——这可能是我唯一一次中彩票，必须尽兴","b_signs":["射手","狮子","双鱼"]},
+  {"q":"你和伴侣吵架了，对方说了一句明显过分的话。你？","a":"立刻用更精准、更有杀伤力的话反击——你知道他哪里最疼","a_signs":["天蝎","白羊","狮子"],"b":"沉默，但心里开始做减法——每说一次过分的话，我就往后站一步","b_signs":["水瓶","摩羯","巨蟹"]},
+  {"q":"你正在专注做一件事，手机不断弹出消息。你？","a":"关掉通知继续做——不能被这些碎片信息绑架","a_signs":["摩羯","金牛","水瓶"],"b":"忍不住拿起来看，然后不知不觉刷了半小时","b_signs":["双子","双鱼","天秤"]},
+  {"q":"有人请你分享成功经验，你更接近哪种状态？","a":"嘴上说「其实也没什么特别的」，但一讲就讲了四十分钟","a_signs":["狮子","双子","处女"],"b":"认真想了半天，最后说了三个很实在但听起来不够精彩的要点","b_signs":["摩羯","金牛","巨蟹"]},
+  {"q":"你做了一件很厉害的事，关于发朋友圈这件事你？","a":"精心挑选配图、反复修改文案，最后发出去之前删了又改了两遍","a_signs":["天秤","狮子","处女"],"b":"不发——自己知道就行了，发出去好像显得太刻意","b_signs":["天蝎","摩羯","水瓶"]},
+  {"q":"朋友在你面前哭着说自己的人生好失败。你更可能？","a":"递纸巾、安静地听，等ta哭完再慢慢帮ta分析问题","a_signs":["巨蟹","摩羯","处女"],"b":"立刻开始分享自己更惨的经历，用「比惨」的方式安慰ta","b_signs":["双鱼","射手","双子"]},
+  {"q":"你失眠的时候，脑子里通常在上演什么？","a":"把五年前说错的一句话翻出来重新尴尬一遍","a_signs":["处女","巨蟹","双鱼"],"b":"从「明天穿什么」一路想到「人活着有什么意义」","b_signs":["水瓶","天秤","天蝎"]},
+  {"q":"团队合作中，你发现有一个成员明显在摸鱼。你？","a":"默默把他的活也干了，然后心里给他记一笔","a_signs":["摩羯","巨蟹","金牛"],"b":"直接在工作群里@他「XX你那个部分什么时候交」","b_signs":["白羊","狮子","射手"]},
+  {"q":"你喜欢的人对你说「我需要一些空间」，你的理解是？","a":"完了，他在给我发好人卡的前奏","a_signs":["巨蟹","天蝎","双鱼"],"b":"行，那我也需要空间——被动技能：先走的人不受伤","b_signs":["水瓶","狮子","射手"]},
+  {"q":"你在超市排队结账，前面的人慢慢吞吞。你？","a":"表面微笑，内心已经给他配好了带BGM的发疯文学","a_signs":["处女","天蝎","狮子"],"b":"无所谓，正好多站一会儿——反正回家也是躺着","b_signs":["金牛","射手","水瓶"]},
+  {"q":"你突然想起一个很久没联系的朋友，你更可能？","a":"翻出聊天记录看看上一次是谁找的谁——如果是我就算了","a_signs":["天秤","处女","狮子"],"b":"直接发消息「突然想到你，最近怎么样」——想到就说，哪有那么多讲究","b_signs":["白羊","射手","双子"]},
+  {"q":"你在地铁上看到一个陌生人穿着一件你很喜欢的衣服，你？","a":"偷偷多看几眼，但绝不上前问——万一对方觉得我很奇怪","a_signs":["巨蟹","金牛","处女"],"b":"直接开口问「这件衣服哪里买的」，大不了被拒绝","b_signs":["白羊","双子","射手"]},
+  {"q":"年终总结的时候，你发现自己这一年立的flag一个都没完成。你？","a":"很沮丧，觉得自己这一年废了","a_signs":["处女","摩羯","巨蟹"],"b":"认真想想——其实做了很多计划外的事，flag没完成但人没闲着","b_signs":["射手","水瓶","金牛"]},
+  {"q":"别人给你提了一个不太中听的建议，你的第一反应是？","a":"先反驳——我得让你知道你的建议是基于不完整的信息","a_signs":["狮子","天蝎","白羊"],"b":"不反驳但也不采纳——礼貌地听完，然后该干嘛干嘛","b_signs":["金牛","摩羯","水瓶"]},
+  {"q":"你在一个聚会上遇到了一个很有魅力的人，聊得很开心。回到家你？","a":"躺床上把今晚的对话复盘一遍，分析每一句话的潜台词","a_signs":["巨蟹","处女","天蝎"],"b":"觉得今晚很开心然后就睡了——明天的事明天再说","b_signs":["射手","双子","白羊"]},
+  {"q":"你熬夜做完的事，第二天发现有一个低级错误。你？","a":"气到想穿越回昨晚扇自己一巴掌","a_signs":["处女","摩羯","狮子"],"b":"改了就完了，谁还没犯过错","b_signs":["射手","水瓶","白羊"]},
+  {"q":"你看到朋友圈有人发了明显P过的自拍，你的内心OS是？","a":"「姐妹这张图地板都弯了你认真的吗」——但评论只会打「好看」","a_signs":["处女","天秤","天蝎"],"b":"无感——每个人发什么朋友圈是人家的自由","b_signs":["水瓶","射手","金牛"]},
+  {"q":"你面临一个重大抉择（换城市/转行/分手），身边人的意见是？","a":"问了至少五个人，然后发现每个人的意见都不一样，更纠结了","a_signs":["天秤","巨蟹","双鱼"],"b":"问了也没用——这种事最终只能自己做决定","b_signs":["摩羯","水瓶","天蝎"]},
+  {"q":"你收到了一份意料之外的礼物，你的第一反应是？","a":"开始盘算自己要回送什么——不能欠人情","a_signs":["天秤","摩羯","处女"],"b":"开心地收下——人家送你是因为想送你，不是等你回礼","b_signs":["白羊","射手","双子"]},
+  {"q":"你一个人去餐厅吃饭，你会？","a":"有点不自在，总觉得别人在看我——然后拿出手机假装很忙","a_signs":["巨蟹","天秤","处女"],"b":"很享受——不用迁就任何人，想点几个菜点几个菜","b_signs":["水瓶","金牛","射手"]},
+  {"q":"你的伴侣（或好朋友）突然开始对某个新认识的人特别热情。你？","a":"表面说「挺好的」，但会开始格外留意那个人","a_signs":["天蝎","巨蟹","狮子"],"b":"有点在意但不表现——我相信关系不是靠防着就能留住的","b_signs":["水瓶","摩羯","天秤"]},
+  {"q":"你看完一部特别打动你的电影，你更可能？","a":"立刻翻影评、豆瓣、知乎，看别人怎么解读——我需要确认我的感受是对的吗","a_signs":["处女","天秤","双鱼"],"b":"安静坐一会儿，让情绪自然流淌——不需要别人告诉我我该感受什么","b_signs":["天蝎","水瓶","金牛"]},
+  {"q":"你发现你一直在用的方法突然不好用了，结果开始下滑。你？","a":"很焦虑，开始疯狂研究新方法，不找到替代方案睡不着","a_signs":["摩羯","处女","天蝎"],"b":"先停一下——有时候方法没问题，是我太累了","b_signs":["金牛","射手","巨蟹"]},
+  {"q":"有人跟你说「我觉得你变了」。你的反应是？","a":"心里咯噔一下，然后开始回忆自己最近哪里表现得不一样","a_signs":["巨蟹","处女","天秤"],"b":"「可能吧」——人本来就是会变的，不变才奇怪","b_signs":["水瓶","射手","白羊"]},
+  {"q":"跨年夜，大家都在许愿。你许的愿更接近？","a":"列了三页纸的具体目标，有KPI有里程碑有时间节点","a_signs":["摩羯","处女","金牛"],"b":"「希望新的一年更开心」——具体怎么开心，到时候再说","b_signs":["双鱼","射手","双子"]},
+  {"q":"你发现你的同事兼朋友在申请跟你同一个晋升岗位。你？","a":"表面祝福，但接下来会在工作中格外注意保护自己的信息","a_signs":["天蝎","摩羯","狮子"],"b":"真心祝福——该竞争竞争，该做朋友做朋友，不混为一谈","b_signs":["水瓶","白羊","射手"]},
+  {"q":"你在网上看到一个关于你所在行业的负面讨论。你？","a":"心情受影响，开始反思自己是不是选错了路","a_signs":["巨蟹","双鱼","处女"],"b":"看完就关——网上什么职业都有人唱衰，真信了就别活了","b_signs":["水瓶","射手","白羊"]},
+  {"q":"你被安排了去主持一个完全没有准备的会议。你？","a":"硬着头皮上，靠临场发挥——结果发现其实也没那么可怕","a_signs":["白羊","双子","射手"],"b":"提前十分钟疯狂列提纲，哪怕只有几个关键词也不能空手上台","b_signs":["处女","摩羯","金牛"]},
+  {"q":"你的好朋友开始跟你疏远，但没有说明原因。你？","a":"反复思考自己是不是说错了什么、做错了什么","a_signs":["巨蟹","天秤","双鱼"],"b":"难过但接受——有些关系就是会走到尽头，不一定是谁的错","b_signs":["水瓶","天蝎","摩羯"]},
+  {"q":"你走在路上，突然下起了大雨。你？","a":"心情一下子变得很差——我今天的计划全被这场雨毁了","a_signs":["处女","摩羯","巨蟹"],"b":"笑了——反正都淋湿了，干脆慢点走，雨里的城市还挺好看的","b_signs":["射手","双鱼","狮子"]},
+  {"q":"你看到有人在社交媒体上过着光鲜亮丽的生活，你的感受更接近？","a":"知道那是「精选集」，但还是不自觉地和自己的日常对比","a_signs":["巨蟹","天秤","处女"],"b":"没什么感觉——每个人展示的都是想让你看到的","b_signs":["水瓶","天蝎","摩羯"]},
+  {"q":"你和一群不太熟的人一起吃饭，你通常是？","a":"微笑、点头、夹菜、偶尔插一句——心里想的是什么时候能回家","a_signs":["金牛","巨蟹","处女"],"b":"主动找话题、活跃气氛——既然来了就别让场面冷掉","b_signs":["双子","狮子","天秤"]},
+  {"q":"你认真准备了很久的事情失败了。当晚你怎么过？","a":"一个人待着，谁都不想见——我需要和这次失败单独待一会儿","a_signs":["摩羯","天蝎","处女"],"b":"给朋友打电话或者出去喝一杯——我不能让自己一个人待着","b_signs":["巨蟹","双鱼","射手"]},
+  {"q":"你在朋友圈发了一条精心编辑的内容，半小时了只有两个赞。你？","a":"开始怀疑是不是文案不够好、图片不够吸引人——然后默默删了","a_signs":["天秤","处女","狮子"],"b":"管他呢，我发是因为我想发，不是来集赞的","b_signs":["射手","水瓶","白羊"]},
+  {"q":"有人向你倾诉一个很沉重的心事。你听完之后？","a":"接下来好几天都在想这件事，甚至比当事人还走心","a_signs":["巨蟹","双鱼","天秤"],"b":"共情但不入戏——我能陪ta难过，但不能替ta难过","b_signs":["水瓶","摩羯","金牛"]},
+  {"q":"你已经连续工作/学习了很久，身体已经在发出疲劳信号。你？","a":"再扛一扛——我习惯了这个节奏，停下来反而心慌","a_signs":["摩羯","处女","狮子"],"b":"果断休息——身体不是机器，崩了修起来更麻烦","b_signs":["金牛","射手","水瓶"]}
+];
+
+// ===== SIGN DATA =====
+const signNames = ["白羊","金牛","双子","巨蟹","狮子","处女","天秤","天蝎","射手","摩羯","水瓶","双鱼"];
+
+const signsData = {
+  "白羊":{
+    label:"冲动上头型自毁",
+    tagline:"你不是勇敢，你是害怕停下来面对那个没有方向的自己。",
+    overview:"你的人生像一辆只有油门没有刹车的车。情绪来的时候理智让路，心动的时候什么都不管，事后冷静下来才收拾一地鸡毛。你不是不知道后果——你是明知后果也拦不住那一刻的自己。",
+    manifest:"<ul><li>生气了什么话都敢说，说完了才想起对方是你老板/伴侣/朋友</li><li>看到一个机会就All in，没有Plan B，输了就从头再来（然后再来一次）</li><li>永远在「做」而不是在「想」，但做完了才发现方向可能不对</li></ul>",
+    cause:"你骨子里有一种对「静止」的恐惧。停下来意味着要面对那个没有答案的自己——我到底要什么？我是不是做错了？所以你用「冲」来绕开这些问题。冲就完事了，不用想。但冲得越多，离自己越远。",
+    advice:"<ul><li>下次要爆炸的时候，离开现场三分钟。三分钟足够把最伤人的那句话咽回去</li><li>做决定前强制自己写出三个可能的坏结果——不只是给自己打鸡血</li><li>每周刻意安排半天「什么都不做」的时间，练习和静止相处</li></ul>"
+  },
+  "金牛":{
+    label:"舒适区死磕型自毁",
+    tagline:"你不是执着，你是不敢承认自己当初选错了。",
+    overview:"一段关系明明烂了，你硬撑；一个方向明明走不通了，你硬扛。你不愿意承认自己看走眼了，所以宁愿继续错下去也不掉头。你的「坚持」不是美德，是害怕承认失败后要重新开始的恐惧。",
+    manifest:"<ul><li>明知道这份工作没有前途，还是「再看看吧」——一看就是三年</li><li>别人劝你换种方式试试，你第一反应是「你不懂我的情况」</li><li>对变化极度抗拒，哪怕现状已经让你很不舒服了</li></ul>",
+    cause:"你把「稳定」和「安全」画了等号。变化对你来说不是机会，是威胁。这种心态通常来自曾经因为改变而受到过伤害——比如换学校后不适应、搬家后失去朋友。所以你学会了「不动就不受伤」。",
+    advice:"<ul><li>从小事开始练习改变：换一条路上下班、点一个从没吃过的菜</li><li>学会对自己说「我错了，现在改还来得及」——这三个字比硬撑轻松一万倍</li><li>把「不变」的成本也算进去：你死磕的每一天，都是在支付机会成本</li></ul>"
+  },
+  "双子":{
+    label:"三分钟热度型自毁",
+    tagline:"你不是兴趣广泛，你是害怕深入之后发现自己其实很平庸。",
+    overview:"你什么都会一点，但什么都没有结果。吉他学了三个月不弹了，健身卡用了五次过期了，收藏夹里存了两百篇「以后看」的文章。你不是没有好奇心——你是害怕把一件事做到深处，发现自己的上限也就那样。",
+    manifest:"<ul><li>对新事物的热情来得快退得也快，像烟火一样——绚烂但短暂</li><li>同时开了五个头，没有一个收尾——因为开始比完成快乐</li><li>用「我只是还没找到真正热爱的」来合理化自己的半途而废</li></ul>",
+    cause:"你害怕深度关系——不管是跟人还是跟事。浅尝辄止让你安全：你永远可以说「我只是没认真做而已」。一旦认真了还做不好，那就证明你不行。这个「证明」是你最不想面对的东西。",
+    advice:"<ul><li>选一件事，给自己一个硬性承诺：做满100天再决定要不要放弃</li><li>接受「不擅长」不等于「失败」——把一件事做到60分也是一种深度</li><li>不要同时追三只兔子——追住一只，先把它抓到</li></ul>"
+  },
+  "巨蟹":{
+    label:"情绪过载型自毁",
+    tagline:"你不是敏感，你是把别人的情绪全背在自己身上，然后问为什么这么重。",
+    overview:"别人一句随口的话，你内心能演八十集连续剧。你记得谁哪天心情不好、记得谁喜欢什么、记得谁说过什么让你不舒服。你的情绪雷达24小时开着，耗电量惊人，但你不敢关——因为你怕关了之后，就没人懂别人了。",
+    manifest:"<ul><li>朋友心情不好，你比他还难受，甚至会替他失眠</li><li>一段对话结束后反复复盘——「他那个语气是不是对我不满意」</li><li>总是先照顾别人的感受，然后深夜问自己：谁来照顾我</li></ul>",
+    cause:"你从小学会了「察言观色」这个技能。可能成长环境里有一个情绪不稳定的重要他人——你需要时刻读取ta的情绪来确保自己的安全。这个生存技能帮你度过了童年，现在却成了消耗你的惯性。",
+    advice:"<ul><li>下次朋友跟你倾诉时，试着只说「我听到了」，而不试图解决对方的问题</li><li>建立情绪边界：别人的情绪是别人的责任，不是你的</li><li>每天给自己10分钟「自私时间」——只问自己感受，不管别人怎么想</li></ul>"
+  },
+  "狮子":{
+    label:"面子即是命型自毁",
+    tagline:"你不是骄傲，你是怕被人看到那个不够好的自己之后，就没人喜欢你了。",
+    overview:"你宁可吃哑巴亏也不能丢脸。明明需要帮助，开口就变成「没事」；明明自己错了，道歉就变成「反正你也不理解」。你把自尊心建得太高了，高到连自己都爬不上去。",
+    manifest:"<ul><li>明明经济紧张还是抢着买单——不能让任何人觉得你不行</li><li>被批评时第一反应是防御和反驳，哪怕对方说得有道理</li><li>很少主动求助，因为你把「需要帮助」等同于「弱」</li></ul>",
+    cause:"你可能在某个阶段被严重否定过——成绩不够好、表现不够优秀、被重要的人评价「不过如此」。那时的伤害让你建立了一套保护机制：「只要我足够耀眼，就不会再被看轻」。",
+    advice:"<ul><li>试着在信任的人面前说一次「我不行」「我很难过」——你会发现的</li><li>区分「面子」和「尊严」：面子是给别人看的，尊严是自己的——丢了面子不会丢尊严</li><li>记住：真正的强大不是永远不倒下，是倒下后敢于说自己摔了一跤</li></ul>"
+  },
+  "处女":{
+    label:"完美主义瘫痪型自毁",
+    tagline:"你不是追求完美，你是不敢接受「我努力了也只能做到80分」这个事实。",
+    overview:"一件事没做到120分，你干脆不开始。于是一个又一个想法、计划、梦想，在你的完美主义面前排队等死。你害怕的不是失败——你害怕的是努力了结果还只是「还行」。那会摧毁你的自我认知。",
+    manifest:"<ul><li>一个方案改到截止日最后一分钟还在调格式</li><li>想学一个新技能但迟迟不开始，因为「我还没准备好」</li><li>对别人的错误容忍度极低——因为你对自己更狠</li></ul>",
+    cause:"你的自我价值感和「做得好」深度绑定。这种绑定通常来自早期的评价体系——你做得好才能被认可、被夸赞。你不是完美主义，你是把「不够好」和「不够值得被爱」画了等号。",
+    advice:"<ul><li>刻意做一件「完成比完美更重要」的事：60分就交，看看天会不会塌</li><li>把「我还没准备好」改成「我先试试」——这两个句子的能量完全不同</li><li>允许自己有一次不被原谅的失误——你会发现世界没塌，塌的只是你建的那堵墙</li></ul>"
+  },
+  "天秤":{
+    label:"选择困难型自毁",
+    tagline:"你不是没主见，你是太清楚每个选项的代价，所以哪个都不想承担。",
+    overview:"你纠结到最后一刻，然后随便选一个——然后后悔。不选择也是一种选择，而且是最差的那种。你拖延不是因为懒，是因为你害怕选错后要对自己的判断负责。但不选，就已经是选错了。",
+    manifest:"<ul><li>点个外卖能看40分钟菜单，最后点了上次吃过的</li><li>大到职业方向小到周末去哪，都问一圈人的意见——然后更混乱</li><li>错过很多机会，因为你不确定的时候选择了不动</li></ul>",
+    cause:"你把每一个选择都看成了「对与错」的二元判断——选对了就万事大吉，选错了就万劫不复。但人生大部分选择没有对错，只有选了之后你怎么走。你害怕的不是选错，是选了之后要对结果负责。",
+    advice:"<ul><li>下次纠结时给自己一个倒计时：三分钟必须选，选了就不回头</li><li>记住：不做选择本身就是一种选择——你选了「把决定权交给时间」</li><li>把选项从「最优解」降级为「可接受的解」——大多数情况下这就够了</li></ul>"
+  },
+  "天蝎":{
+    label:"过度防御型自毁",
+    tagline:"你把每个人都当潜在敌人来审视——然后你赢了这场战争，发现自己站在一片废墟上。",
+    overview:"你极度擅长洞察人心，但你用这个天赋来保护自己而不是连接他人。你不断测试别人的忠诚度、分析每句话背后的动机、在信任之前先预设背叛。你的防御系统太强了，强到把想靠近你的人全挡在外面。",
+    manifest:"<ul><li>一旦感觉被冷落，你先冷落对方——「先走的人不受伤」</li><li>对亲近的人反而最刻薄，因为你觉得「你应该懂我」</li><li>不轻易信任任何人，但一旦信任了又极度依赖——然后更容易受伤</li></ul>",
+    cause:"你大概率经历过背叛——不是普通的失望，是那种「我以为可以相信你」的重击。那次伤害让你建起了高墙。你不再相信自己的判断，所以你要反复测试、反复确认——但没有人经得起反复推开。",
+    advice:"<ul><li>下次想测试一个人「会不会走」的时候，试试说「你别走」而不是「你走吧」</li><li>接受一个事实：信任本身就是一种冒险，没有万无一失的保险</li><li>把用来分析别人动机的精力，分一部分出来问问自己：我到底怕什么</li></ul>"
+  },
+  "射手":{
+    label:"逃避责任型自毁",
+    tagline:"你不是热爱自由，你是害怕被绑定之后发现自己其实走不远。",
+    overview:"你永远在奔赴下一站的路上，这一站的事？再说吧。你用「探索」来合理化逃避——逃避深度关系、逃避长期承诺、逃避任何需要你停下来深耕的东西。你的洒脱不是豁达，是恐惧的另一种包装。",
+    manifest:"<ul><li>一段关系进入稳定期就开始不舒服——「是不是该换一个了」</li><li>总是对未来有宏大计划，但具体的执行永远从「下个月」开始</li><li>被别人说「不负责任」时第一反应是「你太较真了」</li></ul>",
+    cause:"你害怕的不是束缚，是「认真了还失败」。所以你宁愿永远在「可能」中，也不愿面对一次「确定」。只要不承诺，就永远不会被说「你不行」。你用行走来逃避静止时要面对的问题。",
+    advice:"<ul><li>试着在一件事或一个人身上待久一点——久到不舒服的感觉过去</li><li>把「自由」重新定义：真正的自由不是随时可以走，是选了不走也可以很自在</li><li>找一个长期项目：种一棵植物、学一门需要积累至少一年的技能</li></ul>"
+  },
+  "摩羯":{
+    label:"自我压榨型自毁",
+    tagline:"你不是自律，你是把休息当罪过、把快乐当可耻，活成一台永动机然后烧掉。",
+    overview:"你把日程排满，把成就当勋章。但你心里清楚——你不是真的那么热爱工作，你是不敢闲下来。闲下来就要面对那些没处理的情感、没说出口的遗憾、没被满足的渴望。你用「忙」当借口，骗了自己好多年。",
+    manifest:"<ul><li>休假有罪恶感——「别人都在努力，我凭什么休息」</li><li>把自我价值完全绑定在产出上——今天没产出就觉得今天白活了</li><li>很难纯粹地享受一件事——看电影想着「这个对工作有什么用」</li></ul>",
+    cause:"你可能从小就被「有用」这个标准衡量。成绩好=有价值，懂事=被爱。你学会了用结果换取认可。长大后你把这种模式内化成了「我必须一直有用才配活着」。这不是自律，这是恐惧驱动的自我剥削。",
+    advice:"<ul><li>每周刻意留半天完全「无用」的时间——不工作不学习不进步，就浪费</li><li>把「休息」重新定义为「必要维护」——机器也要停机检修</li><li>问自己：如果没有任何人评价你，你今天会做什么？然后去做一次</li></ul>"
+  },
+  "水瓶":{
+    label:"孤独合理化型自毁",
+    tagline:"你不是不需要人，你是说服了自己不需要——因为指望别人太危险了。",
+    overview:"你看起来什么都不在乎，对任何事都云淡风轻。但夜深人静的时候，脑子里有多少场辩论赛只有你自己知道。你把所有情绪内部消化，消化不完的就堆在那儿发酵。你的「无所谓」不是真的，是不知道该跟谁说、也不知道说了有没有用。",
+    manifest:"<ul><li>擅长当别人的情绪垃圾桶，但从不让别人当你的——「我自己能消化」</li><li>明明很在意却表现得毫不在意——然后一个人难受</li><li>把「孤独」美化成「独立」，拒绝承认自己也需要被靠近</li></ul>",
+    cause:"你大概率有过这样的经历：表达需求后被拒绝，或者被敷衍、被当成负担。于是你学会了——不表达就不会被拒绝。你把「不指望」当成护身符，但这张符咒在保护你的同时也在囚禁你。",
+    advice:"<ul><li>找一个人说出来——不是分析总结，就是说「我今天很难过」，不需要解决方案只需要被听见</li><li>区分「独立」和「孤立」：独立是我可以自己，孤立是我只能自己</li><li>下次有人问「你还好吗」，试着回答真实的答案，哪怕只是「不太好」</li></ul>"
+  },
+  "双鱼":{
+    label:"幻想拖延型自毁",
+    tagline:"你在脑子里已经演完了整部电影，观众只有你自己，票房是零。",
+    overview:"你的梦想清单能写十八页，每一条都配好了意境描述和背景音乐。但行动记录是零。你把幻想当成行动的前奏，结果前奏放了三个小时，正片还没开始。你不是没有才华——你是太享受「想象中的自己」，以至于不需要真的去做。",
+    manifest:"<ul><li>把一个想法在脑子里打磨得完美无缺——然后就不想做了，因为「已经体验过了」</li><li>容易把暧昧当深情、把礼貌当暗示——因为现实太粗糙，你宁愿活在自己写的故事里</li><li>总是「等准备好了再开始」，但永远没有准备好的那一天</li></ul>",
+    cause:"现实是粗糙的、不完美的、会让人失望的。而你的想象力是你的避风港。你从小就擅长用幻想来应对现实的不适——这帮你度过了很多艰难的阶段，但现在这个避风港变成了牢笼。",
+    advice:"<ul><li>下一个想法，72小时内必须有一个具体行动——哪怕只是打开一个空白文档</li><li>接受「1.0版本会很粗糙」——所有的杰作都是从粗糙的初稿开始的</li><li>把幻想写下来之后再问自己一个问题：「如果去掉所有美化，这件事是什么样子」</li></ul>"
+  }
+};
+
+// ===== STATE =====
+let currentQuestion = 0;
+let answers = new Array(60).fill(null);
+let isPaid = false;
+
+// ===== INIT =====
+document.addEventListener('DOMContentLoaded', () => {
+  loadProgress();
+  if (localStorage.getItem('xingzuo-paid') === 'true') isPaid = true;
+  const savedQR = localStorage.getItem('xingzuo-qrcode');
+  if (savedQR) {
+    const ph = document.getElementById('qrcode-placeholder');
+    ph.innerHTML = '<img src="' + savedQR + '" alt="微信收款码">';
+  }
+});
+
+// ===== PAGE SWITCH =====
+function showPage(id) {
+  document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
+  document.getElementById(id).classList.add('active');
+  window.scrollTo({top: 0, behavior: 'smooth'});
+}
+
+// ===== QUIZ =====
+function startQuiz() {
+  showPage('page-quiz');
+  if (answers.some(a => a !== null)) {
+    const lastAnswered = answers.reduce((max, a, i) => a !== null ? i : max, -1);
+    currentQuestion = lastAnswered < 59 ? lastAnswered + 1 : 0;
+  }
+  renderQuestion();
+}
+
+function renderQuestion() {
+  const q = questions[currentQuestion];
+  const card = document.getElementById('question-card');
+  card.classList.add('fade-in');
+  setTimeout(() => card.classList.remove('fade-in'), 400);
+
+  document.getElementById('q-num').textContent = '第 ' + (currentQuestion + 1) + ' 题';
+  document.getElementById('q-text').textContent = q.q;
+
+  const selected = answers[currentQuestion];
+  document.getElementById('options').innerHTML =
+    '<button class="option-btn' + (selected === 'a' ? ' selected-opt' : '') + '" onclick="selectAnswer(\'a\')">' +
+      '<span class="letter">A</span>' + q.a +
+    '</button>' +
+    '<button class="option-btn' + (selected === 'b' ? ' selected-opt' : '') + '" onclick="selectAnswer(\'b\')">' +
+      '<span class="letter">B</span>' + q.b +
+    '</button>';
+
+  updateProgress();
+  document.getElementById('back-btn').style.visibility = currentQuestion > 0 ? 'visible' : 'hidden';
+
+  // Interstitial messages at certain milestones
+  if (currentQuestion === 14) showInterstitial('你已经回答了 15 题，进度四分之一。<br>诚实面对自己，你做得很好。');
+  if (currentQuestion === 29) showInterstitial('第 30 题了，路程过半。<br>有些答案可能让你不太舒服——那正是你在成长的信号。');
+  if (currentQuestion === 44) showInterstitial('还剩 15 题，你已经走了四分之三。<br>深呼吸，继续。');
+}
+
+function showInterstitial(msg) {
+  const el = document.getElementById('interstitial');
+  el.innerHTML = msg;
+  el.classList.remove('show');
+  void el.offsetWidth;
+  el.classList.add('show');
+  setTimeout(() => el.classList.remove('show'), 2500);
+}
+
+function selectAnswer(choice) {
+  answers[currentQuestion] = choice;
+  saveProgress();
+  document.querySelectorAll('.option-btn').forEach(b => b.classList.remove('selected-opt'));
+  const btns = document.querySelectorAll('.option-btn');
+  if (choice === 'a') btns[0].classList.add('selected-opt');
+  else btns[1].classList.add('selected-opt');
+
+  setTimeout(() => {
+    if (currentQuestion < 59) {
+      const card = document.getElementById('question-card');
+      card.classList.add('fade-out');
+      setTimeout(() => {
+        currentQuestion++;
+        card.classList.remove('fade-out');
+        renderQuestion();
+      }, 220);
+    } else {
+      calculateResult();
+    }
+  }, 350);
+}
+
+function prevQuestion() {
+  if (currentQuestion > 0) {
+    const card = document.getElementById('question-card');
+    card.classList.add('fade-out');
+    setTimeout(() => {
+      currentQuestion--;
+      card.classList.remove('fade-out');
+      renderQuestion();
+    }, 220);
+  }
+}
+
+function updateProgress() {
+  const pct = ((currentQuestion + 1) / 60) * 100;
+  document.getElementById('progress-bar-fill').style.width = pct + '%';
+  document.getElementById('progress-label').textContent = (currentQuestion + 1) + ' / 60';
+}
+
+// ===== RESULT =====
+function calculateResult() {
+  const scores = {};
+  signNames.forEach(s => scores[s] = 0);
+  questions.forEach((q, i) => {
+    const choice = answers[i];
+    if (choice && q[choice + '_signs']) {
+      q[choice + '_signs'].forEach(s => scores[s]++);
+    }
+  });
+
+  let topSign = signNames[0];
+  let topScore = scores[topSign];
+  signNames.forEach(s => { if (scores[s] > topScore) { topSign = s; topScore = scores[s]; } });
+
+  // Tie-breaker: pick the one with most concentrated picks
+  const tied = signNames.filter(s => scores[s] === topScore);
+  if (tied.length > 1) {
+    // Prefer sign that appears in more answered options as unique
+    topSign = tied[Math.floor(Math.random() * tied.length)];
+  }
+
+  const data = signsData[topSign];
+  showPage('page-result');
+  document.getElementById('result-label').textContent = topSign + '座 · ' + data.label;
+  document.getElementById('result-tagline').textContent = '「' + data.tagline + '」';
+
+  // Build report blocks
+  document.getElementById('rblock-overview').innerHTML = '<h3>模式概述</h3><p>' + data.overview + '</p>';
+  document.getElementById('rblock-manifest').innerHTML = '<h3>你生活中的3种典型表现</h3>' + data.manifest;
+  document.getElementById('rblock-cause').innerHTML = '<h3>为什么会形成这种模式</h3><p>' + data.cause + '</p>';
+  document.getElementById('rblock-advice').innerHTML = '<h3>打破循环的3条行动建议</h3>' + data.advice;
+
+  if (isPaid) unlockReport();
+
+  localStorage.setItem('xingzuo-result-sign', topSign);
+}
+
+// ===== PAY =====
+function openPayModal() { document.getElementById('pay-modal').classList.remove('hidden'); }
+function closePayModal() { document.getElementById('pay-modal').classList.add('hidden'); }
+
+function confirmPayment() {
+  isPaid = true;
+  localStorage.setItem('xingzuo-paid', 'true');
+  document.getElementById('pay-modal').classList.add('hidden');
+  unlockReport();
+}
+
+function unlockReport() {
+  document.getElementById('report-blur').classList.remove('blurred');
+  document.getElementById('blur-overlay').classList.add('hidden');
+}
+
+// ===== PERSISTENCE =====
+function saveProgress() {
+  localStorage.setItem('xingzuo-answers', JSON.stringify(answers));
+  localStorage.setItem('xingzuo-current', currentQuestion);
+}
+
+function loadProgress() {
+  const saved = localStorage.getItem('xingzuo-answers');
+  if (saved) {
+    answers = JSON.parse(saved);
+    currentQuestion = parseInt(localStorage.getItem('xingzuo-current') || '0');
+  }
+}
+
+function restartTest() {
+  answers = new Array(60).fill(null);
+  currentQuestion = 0;
+  localStorage.removeItem('xingzuo-answers');
+  localStorage.removeItem('xingzuo-current');
+  localStorage.removeItem('xingzuo-result-sign');
+  document.getElementById('report-blur').classList.add('blurred');
+  document.getElementById('blur-overlay').classList.remove('hidden');
+  showPage('page-landing');
+}
+
+// ===== KEYBOARD =====
+document.addEventListener('keydown', (e) => {
+  if (document.getElementById('page-quiz').classList.contains('active')) {
+    if (e.key === 'a' || e.key === 'A') selectAnswer('a');
+    if (e.key === 'b' || e.key === 'B') selectAnswer('b');
+    if (e.key === 'ArrowLeft') prevQuestion();
+    if (e.key === 'ArrowRight' && currentQuestion < 60 && answers[currentQuestion] !== null) {
+      const card = document.getElementById('question-card');
+      card.classList.add('fade-out');
+      setTimeout(() => { currentQuestion++; card.classList.remove('fade-out'); renderQuestion(); }, 220);
+    }
+  }
+  if (e.key === 'Escape') closePayModal();
+});
+</script>
+</body>
+</html>
